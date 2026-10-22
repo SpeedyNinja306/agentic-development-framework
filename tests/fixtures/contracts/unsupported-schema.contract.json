@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract": "agentic-contract/v0.1",
+  "artifact_format": "fixture/v0.1",
+  "root": {"kind": "object"}
+}

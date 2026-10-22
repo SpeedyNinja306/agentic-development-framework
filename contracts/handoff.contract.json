@@ -1,0 +1,45 @@
+{
+  "contract": "agentic-contract/v0.1",
+  "artifact_format": "agentic-handoff/v0.1",
+  "root": {
+    "kind": "object",
+    "allow_unknown": false,
+    "fields": {
+      "format": {
+        "kind": "string",
+        "required": true,
+        "equals": "agentic-handoff/v0.1"
+      },
+      "task_id": {
+        "kind": "string",
+        "required": true,
+        "semantic": "artifact-id"
+      },
+      "task_revision": {
+        "kind": "integer",
+        "required": true,
+        "min_value": 1
+      },
+      "task_state": {
+        "kind": "string",
+        "required": true,
+        "allowed": [
+          "draft",
+          "ready",
+          "in-progress",
+          "blocked",
+          "ready-for-review",
+          "ready-for-acceptance",
+          "accepted",
+          "superseded",
+          "experimental"
+        ]
+      },
+      "recorded_at": {
+        "kind": "string",
+        "required": true,
+        "semantic": "rfc3339-offset"
+      }
+    }
+  }
+}
