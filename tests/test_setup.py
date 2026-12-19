@@ -14,7 +14,7 @@ class SetupTest(unittest.TestCase):
         self.agents = list(ADAPTERS)
 
     def snapshot(self):
-        return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        return {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
     def test_preview_matches_creation(self):
         preview = initialize(self.root, self.agents, True)

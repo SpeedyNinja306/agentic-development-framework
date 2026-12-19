@@ -85,7 +85,7 @@ class CLISessions(unittest.TestCase):
         self.cli("init")
         for filename in ("AGENTS.md", "CLAUDE.md", ".cursor/rules/contextforge.mdc"):
             self.assertIn("contextforge", (self.root / filename).read_text(encoding="utf-8").lower())
-        for mode in ("discuss", "plan", "spec", "build", "review"):
+        for mode in ("onboard", "discuss", "plan", "spec", "build", "review"):
             self.assertTrue((self.state / "workflows" / f"{mode}.md").is_file())
         (self.state / "project.md").write_text("Local project knowledge\n", encoding="utf-8")
         installed = self.tree()
@@ -95,7 +95,7 @@ class CLISessions(unittest.TestCase):
         for path, content in existing.items():
             self.assertEqual((self.root / path).read_bytes(), content)
         self.assertFalse((self.root / ".cursor/rules/contextforge.mdc").exists())
-        self.assertEqual((self.state / "project.md").read_bytes(), b"Local project knowledge\n")
+        self.assertEqual((self.state / "project.md").read_bytes(), installed[Path(".contextforge/project.md")])
 
     def test_new_chat_can_resume_an_existing_spec(self):
         self.start_feature()
