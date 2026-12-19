@@ -1,45 +1,57 @@
-# Agentic Development Framework
+# ContextForge
 
-This repository is the v0.1 reference project for a technology-neutral,
-repository-local agentic development framework. The framework keeps durable
-project truth in small records, gives work an explicit contract, and treats
-validation evidence rather than an agent's claim as the basis for completion.
+A small, offline engineering toolkit for coding assistants. Give a new chat the project conventions, the work in progress and a way to check its changes. Keep those records in the repository so they travel with the code.
 
-I1 contains only the core-format vertical slice: five Markdown/TOML records,
-a deliberately narrow contract profile, deterministic validation, and tests.
-It does not execute project commands or implement lifecycle automation,
-evidence capture, skills, adapters, MCP, orchestration, or external services.
+ContextForge runs locally with Python 3.11+ and the standard library. Your existing coding assistant handles the conversation and code edits. The CLI manages files, retrieves context and runs checks you approve. It makes no model calls and needs no API keys.
 
-## Requirements
+## Start in a project you already own
 
-- Python 3.11 or newer
-- Git for versioning the repository; the validator itself uses only Python's
-  standard library
+With Git and Python installed, run these commands from the root of the project you want to work on. Use an active virtual environment or another Python installation whose scripts directory is on your PATH.
 
-## Validate
+```sh
+python -m pip install "git+https://github.com/SpeedyNinja306/agentic-development-framework.git"
+contextforge init --dry-run
+contextforge init
+contextforge doctor
+```
 
-From this repository root:
+On Windows, use `py -m pip` if your Python launcher is `py`. You can substitute `python -m contextforge` for the console command. For one tool only, use `contextforge init --agents codex`. Other choices are `claude` and `cursor`, separated by commas.
 
-~~~text
-python -m agentic_framework validate
-python -m agentic_framework validate starter
-python -m unittest discover -s tests -t .
-~~~
+Open a fresh coding chat **in that project** and send this once.
 
-The validation command never changes framework records or executes entries from
-`.agentic/commands.md`; normal Python imports may create ignored bytecode cache
-files. Exit status 0 means valid records, 1 means validation failures, 2 means
-invalid CLI usage, and 3 means an unexpected internal error.
+> Onboard this repository with ContextForge. Trace one real feature from entry point to test. Fill in the project overview and rules from the code. Configure the existing test commands and show me what they run. Leave application code alone.
 
-## Records
+Review the proposed changes and the code behind each test command. On a trusted checkout, run `contextforge verify --approve` yourself. This saves local approval and runs the checks immediately. Subsequent runs use `contextforge verify`. Commit the reviewed instructions and shared records with your project.
 
-`AGENTS.md` is a small bootstrap router. Canonical project truth lives in the
-five records named by `.agentic/project.md`: project charter/index, project
-instructions, development commands, active task contract, and handoff/status.
-See `docs/artifact-formats.md` and `docs/validation-profile.md` for the exact I1
-surface and its limits.
+## Work in ordinary language
 
-The `starter/` directory is a template overlay and an in-checkout validation
-fixture, not a standalone distribution. Its declared validation command assumes
-`agentic_framework` is available on Python's module path. Packaging and an
-initializer are later increments.
+| Say this in a coding chat | Expected workflow |
+| --- | --- |
+| “Why does the search miss uppercase names?” | Discuss traces the behavior without edits. |
+| “Plan case-insensitive search. Keep the current API.” | Plan names affected files, tradeoffs and tests. |
+| “Spec this change and cover Unicode and empty input.” | Spec writes requirements, design and a task list. |
+| “Build the first task and leave a handoff.” | Build implements the change, checks it and records what remains. |
+| “Continue where we left off.” | Build reads the handoff and checks the current tree before resuming. |
+| “Review the diff against the spec.” | Review reports concrete regressions and missing evidence. |
+
+These are ordinary prompts. There is no global chat interception, background service or slash-command registration. Each tool decides when to load repository instructions. To check a fresh session, ask it to **name the active spec and next task from the handoff, and cite the file**. If needed, point it directly at `.contextforge/workflows/build.md`.
+
+## How the pieces fit
+
+- **Instructions** live in a small managed block in `AGENTS.md`, `CLAUDE.md` and a dedicated `.cursor/rules/contextforge.mdc`. Existing instructions remain in place. Review warnings about overrides and overlapping rules. Conflicting natural-language instructions still need judgment.
+- **Project knowledge** lives in `.contextforge/project.md` and `rules.md`. Workflows, standards, decision records and templates load on demand. Keep the first two short.
+- **Feature work** lives under `.contextforge/specs/<slug>/` in `requirements.md`, `design.md` and `tasks.md`. The files are ordinary Markdown. Small fixes can skip specs.
+- **Continuity** comes from `.contextforge/handoff.md` and the checklists. Commit them to share progress across machines. Each checkout verifies the source independently. A handoff replaces the previous one, so use separate branches for concurrent work.
+- **Evidence** comes from explicit checks. A changed snapshot, failed check or unverified clone blocks CLI task completion when checks are configured. This is a guard for the workflow. Anyone editing Markdown can still change a checkbox.
+
+See the [worked example](docs/example.md) and [command and safety reference](docs/reference.md).
+
+## Maintain or remove
+
+Re-run `contextforge init` to add missing files. Existing project records, customized workflows and edited instruction blocks are preserved. Review changes to the bundled templates manually after upgrades. Run `contextforge detach --dry-run` and then `contextforge detach` to remove intact managed instructions. Keep or remove the remaining project records as appropriate. To uninstall the CLI, use `python -m pip uninstall contextforge-engineering`.
+
+## Develop this tool
+
+Clone this repository, run `python -m pip install .` and then `python -m unittest discover -s tests -v`. To work from source without installing, use `python -m contextforge --help` from the clone. Integration tests create temporary projects, run real checks and clone a local Git repository. They need no model access.
+
+This release replaces the previous `.agentic/` validator. Existing external projects are left untouched. Review any old records for useful decisions before migrating them manually. The [previous revision](https://github.com/SpeedyNinja306/agentic-development-framework/tree/b36ce04e20678580f8c4d3ec98e335e1e966fcd7) remains available.
